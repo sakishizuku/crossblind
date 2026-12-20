@@ -1,0 +1,23 @@
+{
+  "name": "plan-council",
+  "version": "2.0.0",
+  "description": "Model-agnostic cross-model planning council skill with deterministic state machine, cryptographic blind anonymization, schema validation gates, and decision archiving.",
+  "author": {
+    "name": "sakishizuku"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/sakishizuku/plan-council",
+  "keywords": [
+    "multi-agent",
+    "planning",
+    "cross-model",
+    "llm-council",
+    "adversarial-review",
+    "codex",
+    "claude-code",
+    "gemini",
+    "deepseek",
+    "agent-skill"
+  ],
+  "skills": "./skills/"
+}

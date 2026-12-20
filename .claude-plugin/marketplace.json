@@ -1,0 +1,14 @@
+{
+  "name": "plan-council-marketplace",
+  "owner": {
+    "name": "sakishizuku"
+  },
+  "plugins": [
+    {
+      "name": "plan-council",
+      "source": "./",
+      "description": "Model-agnostic cross-model planning council skill (Claude, Codex, Gemini, Antigravity, DeepSeek, Ollama, OpenAI-compatible APIs, or any custom CLI).",
+      "version": "2.0.0"
+    }
+  ]
+}
