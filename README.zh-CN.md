@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/sakishizuku/crossblind)](https://github.com/sakishizuku/crossblind/releases/tag/v1.0.0)
 [![CI](https://github.com/sakishizuku/crossblind/actions/workflows/ci.yml/badge.svg)](https://github.com/sakishizuku/crossblind/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20(%E9%9B%B6%E4%BE%9D%E8%B5%96)-green.svg)](#安装方式)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20(%E9%9B%B6%E4%BE%9D%E8%B5%96)-green.svg)](#安装方式)
 
 ---
 
@@ -79,7 +79,7 @@ flowchart TD
 
 > “帮我克隆 `https://github.com/sakishizuku/crossblind`，运行 `python install.py --target auto` 完成安装，并把 `doctor` 检测结果发给我。”
 
-### 方式二：命令行一键安装（零依赖，仅需 Python 3.9+）
+### 方式二：命令行一键安装（零依赖，仅需 Python 3.10+）
 
 ```bash
 git clone https://github.com/sakishizuku/crossblind.git
@@ -151,7 +151,7 @@ export CROSSBLIND_PEER_CMD="opencode run --readonly"
 
 ```text
 crossblind/
-├── .github/workflows/ci.yml      # 跨平台 CI 矩阵（Ubuntu & Windows × Python 3.9/3.10/3.12）
+├── .github/workflows/ci.yml      # 跨平台 CI 矩阵（Ubuntu & Windows × Python 3.10/3.12）
 ├── .claude-plugin/               # Claude Code 插件与市场清单
 ├── skills/crossblind/
 │   ├── SKILL.md                  # 通用跨宿主盲审协议

@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/sakishizuku/crossblind)](https://github.com/sakishizuku/crossblind/releases/tag/v1.0.0)
 [![CI](https://github.com/sakishizuku/crossblind/actions/workflows/ci.yml/badge.svg)](https://github.com/sakishizuku/crossblind/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20(Zero%20Deps)-green.svg)](#installation)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20(Zero%20Deps)-green.svg)](#installation)
 
 ---
 
@@ -77,7 +77,7 @@ Paste this into Claude Code, Codex, Antigravity, Cursor, or any coding agent:
 
 > "Clone `https://github.com/sakishizuku/crossblind`, run `python install.py --target auto`, and show me the `doctor` output."
 
-### Option B: Manual CLI Install (Zero Dependencies, Python 3.9+)
+### Option B: Manual CLI Install (Zero Dependencies, Python 3.10+)
 
 ```bash
 git clone https://github.com/sakishizuku/crossblind.git
@@ -150,7 +150,7 @@ Once installed, simply ask your agent naturally at the start of any serious task
 
 ```text
 crossblind/
-├── .github/workflows/ci.yml      # Cross-platform CI matrix (Ubuntu & Windows × Python 3.9/3.10/3.12)
+├── .github/workflows/ci.yml      # Cross-platform CI matrix (Ubuntu & Windows × Python 3.10/3.12)
 ├── .claude-plugin/               # Claude Code plugin & marketplace manifests
 ├── skills/crossblind/
 │   ├── SKILL.md                  # Universal model-agnostic skill protocol

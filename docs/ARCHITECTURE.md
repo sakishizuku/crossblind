@@ -8,7 +8,7 @@ CrossBlind was designed around five empirical findings from multi-agent review w
 2. **Information asymmetry creates fake blind reviews.** If the host reads the full chat while the peer sees a tiny summary, the host always "wins." Stage 1 feeds the exact same `brief_v2.md` to both a clean local subagent and the external peer.
 3. **Prompt-only anonymization leaks self-bias.** `crossblind.py anonymize` uses `secrets.choice` to seal the `Alpha / Beta` mapping in `.blind_map.secret.json`, strips self-identifying headers, and blocks `reveal` (`exit code 4`) until `archive` commits the final verdict.
 4. **Rhetoric must be grounded.** Verifiable engineering disputes require evidence or a <=10-minute read-only probe; non-runnable open decisions require a Pre-mortem and an explicit Fact vs. Value split so models never debate user preferences on the user's behalf.
-5. **Zero-dependency portability beats heavyweight orchestration frameworks.** Everything runs in a single Python 3.9+ standard-library script with UTF-8 file/stdin transport (preventing Windows PowerShell escaping/length issues) and `AGENT_BRIDGE_DEPTH` recursion protection.
+5. **Zero-dependency portability beats heavyweight orchestration frameworks.** Everything runs in a single Python 3.10+ standard-library script with UTF-8 file/stdin transport (preventing Windows PowerShell escaping/length issues) and `AGENT_BRIDGE_DEPTH` recursion protection.
 
 ## State Machine Lifecycle
 

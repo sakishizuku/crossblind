@@ -2,7 +2,7 @@
 """
 CrossBlind v1.0.0 — Model-Agnostic Deterministic Cross-Model Blind Review Orchestrator
 
-Zero external dependencies (Python 3.9+ standard library only). Cross-platform
+Zero external dependencies (Python 3.10+ standard library only). Cross-platform
 (Windows / macOS / Linux). Works with any pair of distinct AI models or agent CLIs:
   - codex         : OpenAI Codex CLI (strict --sandbox read-only --ephemeral)
   - claude        : Anthropic Claude Code CLI (--permission-mode plan)

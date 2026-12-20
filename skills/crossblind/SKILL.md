@@ -20,7 +20,7 @@ Works with **any combination of distinct models or agent harnesses**: Codex × C
   2. Only escalate back to the user at the end for **pure value trade-offs** that cannot be resolved by evidence (never let models silently bury cross-model disagreements).
 
 ## Orchestrator Script (`scripts/crossblind.py`)
-Zero external dependencies (Python 3.9+ standard library only). Locate `scripts/crossblind.py` relative to this `SKILL.md` file (referred to below as `<CROSSBLIND>`).
+Zero external dependencies (Python 3.10+ standard library only). Locate `scripts/crossblind.py` relative to this `SKILL.md` file (referred to below as `<CROSSBLIND>`).
 
 1. **Discover available cross-model peers**:
    ```bash
