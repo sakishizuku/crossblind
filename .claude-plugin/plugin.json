@@ -1,23 +1,33 @@
 {
-  "name": "plan-council",
-  "version": "2.0.0",
-  "description": "Model-agnostic cross-model planning council skill with deterministic state machine, cryptographic blind anonymization, schema validation gates, and decision archiving.",
+  "name": "crossblind",
+  "version": "1.0.0",
+  "description": "Deterministic cross-model blind review skill for planning (Claude, Codex, Gemini, DeepSeek, Ollama) with cryptographic sealing & schema gates.",
   "author": {
     "name": "sakishizuku"
   },
   "license": "MIT",
-  "repository": "https://github.com/sakishizuku/plan-council",
+  "repository": "https://github.com/sakishizuku/crossblind",
   "keywords": [
+    "agent-skill",
+    "ai-agents",
     "multi-agent",
-    "planning",
     "cross-model",
-    "llm-council",
+    "blind-review",
     "adversarial-review",
-    "codex",
+    "planning",
     "claude-code",
+    "claude-code-plugin",
+    "codex",
     "gemini",
     "deepseek",
-    "agent-skill"
+    "ollama",
+    "cursor",
+    "opencode",
+    "antigravity",
+    "llm-council",
+    "peer-review",
+    "deterministic",
+    "python"
   ],
   "skills": "./skills/"
 }

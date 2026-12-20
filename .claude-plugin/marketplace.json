@@ -1,14 +1,14 @@
 {
-  "name": "plan-council-marketplace",
+  "name": "crossblind-marketplace",
   "owner": {
     "name": "sakishizuku"
   },
   "plugins": [
     {
-      "name": "plan-council",
+      "name": "crossblind",
       "source": "./",
-      "description": "Model-agnostic cross-model planning council skill (Claude, Codex, Gemini, Antigravity, DeepSeek, Ollama, OpenAI-compatible APIs, or any custom CLI).",
-      "version": "2.0.0"
+      "description": "Deterministic cross-model blind review skill for planning (Claude, Codex, Gemini, DeepSeek, Ollama) with cryptographic sealing & schema gates.",
+      "version": "1.0.0"
     }
   ]
 }

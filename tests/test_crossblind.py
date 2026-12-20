@@ -1,4 +1,4 @@
-"""Zero-dependency unit test suite for Plan Council."""
+"""Zero-dependency unit test suite for CrossBlind."""
 
 from __future__ import annotations
 
@@ -13,17 +13,17 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-COUNCIL_SCRIPT = REPO_ROOT / "skills" / "plan-council" / "scripts" / "council.py"
+CROSSBLIND_SCRIPT = REPO_ROOT / "skills" / "crossblind" / "scripts" / "crossblind.py"
 INSTALL_SCRIPT = REPO_ROOT / "install.py"
 
 
-def run_council(*args: str, env_extra: dict[str, str] | None = None) -> tuple[int, dict, str]:
+def run_crossblind(*args: str, env_extra: dict[str, str] | None = None) -> tuple[int, dict, str]:
     env = os.environ.copy()
     env.pop("AGENT_BRIDGE_DEPTH", None)
     if env_extra:
         env.update(env_extra)
     res = subprocess.run(
-        [sys.executable, str(COUNCIL_SCRIPT), *args],
+        [sys.executable, str(CROSSBLIND_SCRIPT), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -35,25 +35,25 @@ def run_council(*args: str, env_extra: dict[str, str] | None = None) -> tuple[in
     return res.returncode, payload, res.stdout
 
 
-class PlanCouncilTests(unittest.TestCase):
+class CrossBlindTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp_root = Path(tempfile.mkdtemp(prefix="test_plan_council_"))
+        self.tmp_root = Path(tempfile.mkdtemp(prefix="test_crossblind_"))
         self.archive_dir = self.tmp_root / "archives"
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp_root, ignore_errors=True)
 
     def test_doctor_lists_all_backends(self) -> None:
-        rc, data, _ = run_council("doctor", "--exclude", "claude")
+        rc, data, _ = run_crossblind("doctor", "--exclude", "claude")
         self.assertEqual(rc, 0)
-        self.assertEqual(data["version"], "2.0.0")
+        self.assertEqual(data["version"], "1.0.0")
         for backend in ("codex", "claude", "gemini", "agy", "deepseek", "openai-compat", "ollama", "cmd"):
             self.assertIn(backend, data["peers"])
 
     def test_recursion_guard_blocks_nested_calls(self) -> None:
         prompt = self.tmp_root / "p.md"
         prompt.write_text("hello", encoding="utf-8")
-        rc, data, _ = run_council(
+        rc, data, _ = run_crossblind(
             "invoke", "--peer", "codex", "--prompt-file", str(prompt),
             env_extra={"AGENT_BRIDGE_DEPTH": "1"},
         )
@@ -62,7 +62,7 @@ class PlanCouncilTests(unittest.TestCase):
         self.assertEqual(data["error"], "recursion_blocked")
 
     def test_full_state_machine_blind_seal_and_archive(self) -> None:
-        rc, init_data, _ = run_council(
+        rc, init_data, _ = run_crossblind(
             "init", "--topic", "Auth Migration: Plan/v2?", "--archive-dir", str(self.archive_dir)
         )
         self.assertEqual(rc, 0)
@@ -72,7 +72,7 @@ class PlanCouncilTests(unittest.TestCase):
         # Negative schema test
         bad_file = run_dir / "bad.md"
         bad_file.write_text("Looks good to me.", encoding="utf-8")
-        rc, v_bad, _ = run_council("validate", "--stage", "stage1", "--file", str(bad_file), "--run-dir", str(run_dir))
+        rc, v_bad, _ = run_crossblind("validate", "--stage", "stage1", "--file", str(bad_file), "--run-dir", str(run_dir))
         self.assertEqual(rc, 3)
         self.assertFalse(v_bad["ok"])
 
@@ -95,7 +95,7 @@ class PlanCouncilTests(unittest.TestCase):
         )
 
         # Anonymize must seal origins with zero leakage in stdout
-        rc, anon_data, anon_raw = run_council(
+        rc, anon_data, anon_raw = run_crossblind(
             "anonymize",
             "--run-dir", str(run_dir),
             "--local-file", str(local_f),
@@ -110,6 +110,16 @@ class PlanCouncilTests(unittest.TestCase):
         self.assertTrue(anon_data["schema_summary"]["Alpha"]["passed"])
         self.assertTrue(anon_data["schema_summary"]["Beta"]["passed"])
 
+        # Status BEFORE archive must not leak blind origins
+        rc, st_pre, st_pre_raw = run_crossblind("status", "--run-dir", str(run_dir))
+        self.assertEqual(rc, 0)
+        self.assertTrue(st_pre["ok"])
+        self.assertNotIn("Claude-Opus", st_pre_raw)
+        self.assertNotIn("DeepSeek-R1", st_pre_raw)
+        stage3_pre = st_pre["state"]["stages"]["stage3"]
+        self.assertFalse(stage3_pre["archived"])
+        self.assertFalse(stage3_pre["revealed"])
+
         bundle_text = Path(anon_data["blind_bundle"]).read_text(encoding="utf-8")
         self.assertNotIn("Author: Claude", bundle_text)
         self.assertNotIn("来源：DeepSeek", bundle_text)
@@ -117,7 +127,7 @@ class PlanCouncilTests(unittest.TestCase):
         self.assertNotIn("我是 DeepSeek", bundle_text)
 
         # Reveal BEFORE archive MUST fail with exit code 4
-        rc, rev_blocked, _ = run_council("reveal", "--run-dir", str(run_dir))
+        rc, rev_blocked, _ = run_crossblind("reveal", "--run-dir", str(run_dir))
         self.assertEqual(rc, 4)
         self.assertEqual(rev_blocked["error"], "reveal_blocked_before_verdict")
 
@@ -129,14 +139,14 @@ class PlanCouncilTests(unittest.TestCase):
             "Verdict: REVISE — latency is a factual disagreement while deployment footprint is a value trade-off.",
             encoding="utf-8",
         )
-        rc, v_s2, _ = run_council("validate", "--stage", "stage2", "--file", str(s2_f), "--run-dir", str(run_dir))
+        rc, v_s2, _ = run_crossblind("validate", "--stage", "stage2", "--file", str(s2_f), "--run-dir", str(run_dir))
         self.assertEqual(rc, 0)
         self.assertTrue(v_s2["ok"])
 
         # Archive unlocks mapping legally
         report_f = run_dir / "final_report.md"
         report_f.write_text("## Recommended Plan\nUse the deterministic state machine with UTF-8 file transport.\n", encoding="utf-8")
-        rc, arc_data, _ = run_council("archive", "--run-dir", str(run_dir), "--report-file", str(report_f))
+        rc, arc_data, _ = run_crossblind("archive", "--run-dir", str(run_dir), "--report-file", str(report_f))
         self.assertEqual(rc, 0)
         archive_path = Path(arc_data["archive_file"])
         self.assertTrue(archive_path.is_file())
@@ -145,8 +155,15 @@ class PlanCouncilTests(unittest.TestCase):
         self.assertIn("Appendix B: Schema Gate & Audit Trail", archive_text)
         self.assertEqual(set(arc_data["revealed_mapping"].keys()), {"Alpha", "Beta"})
 
+        # Status AFTER archive reflects archived & revealed state
+        rc, st_post, _ = run_crossblind("status", "--run-dir", str(run_dir))
+        self.assertEqual(rc, 0)
+        stage3_post = st_post["state"]["stages"]["stage3"]
+        self.assertTrue(stage3_post["archived"])
+        self.assertTrue(stage3_post["revealed"])
+
         # Reveal AFTER archive succeeds
-        rc, rev_ok, _ = run_council("reveal", "--run-dir", str(run_dir))
+        rc, rev_ok, _ = run_crossblind("reveal", "--run-dir", str(run_dir))
         self.assertEqual(rc, 0)
         self.assertTrue(rev_ok["revealed"])
 
@@ -168,7 +185,7 @@ class PlanCouncilTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        rc, init_data, _ = run_council("init", "--topic", "cmd-repair-test", "--archive-dir", str(self.archive_dir))
+        rc, init_data, _ = run_crossblind("init", "--topic", "cmd-repair-test", "--archive-dir", str(self.archive_dir))
         self.assertEqual(rc, 0)
         run_dir = Path(init_data["run_dir"])
         self.addCleanup(lambda: shutil.rmtree(run_dir, ignore_errors=True))
@@ -178,7 +195,7 @@ class PlanCouncilTests(unittest.TestCase):
         out_f = run_dir / "s0_reply.md"
 
         peer_cmd = f'"{sys.executable}" "{mock_cli}"'
-        rc, inv_data, _ = run_council(
+        rc, inv_data, _ = run_crossblind(
             "invoke",
             "--peer", "cmd",
             "--peer-cmd", peer_cmd,
@@ -193,19 +210,55 @@ class PlanCouncilTests(unittest.TestCase):
         self.assertTrue(inv_data["schema_validation"]["repaired"])
         self.assertTrue(out_f.is_file())
 
-    def test_installer_project_mode(self) -> None:
+    def test_installer_project_mode_backup_and_force(self) -> None:
         proj = self.tmp_root / "demo_proj"
         proj.mkdir()
-        res = subprocess.run(
+        skills_dir = proj / ".agents" / "skills"
+        installed_dir = skills_dir / "crossblind"
+
+        # 1. Initial install
+        res1 = subprocess.run(
             [sys.executable, str(INSTALL_SCRIPT), "--project", str(proj), "--skip-doctor"],
             capture_output=True,
             text=True,
             encoding="utf-8",
             timeout=20,
         )
-        self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertTrue((proj / ".agents" / "skills" / "plan-council" / "SKILL.md").is_file())
-        self.assertTrue((proj / ".agents" / "skills" / "plan-council" / "scripts" / "council.py").is_file())
+        self.assertEqual(res1.returncode, 0, res1.stderr)
+        self.assertTrue((installed_dir / "SKILL.md").is_file())
+        self.assertTrue((installed_dir / "scripts" / "crossblind.py").is_file())
+
+        # 2. Re-install without --force must back up existing install preserving custom edits
+        marker_backup = installed_dir / "custom_note.txt"
+        marker_backup.write_text("keep-me", encoding="utf-8")
+        res2 = subprocess.run(
+            [sys.executable, str(INSTALL_SCRIPT), "--project", str(proj), "--skip-doctor"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=20,
+        )
+        self.assertEqual(res2.returncode, 0, res2.stderr)
+        self.assertFalse(marker_backup.exists())
+        backups = list(skills_dir.glob("crossblind.backup.*"))
+        self.assertEqual(len(backups), 1)
+        self.assertTrue((backups[0] / "custom_note.txt").is_file())
+        self.assertEqual((backups[0] / "custom_note.txt").read_text(encoding="utf-8"), "keep-me")
+
+        # 3. Re-install with --force overwrites cleanly without adding another backup
+        marker_force = installed_dir / "discard_me.txt"
+        marker_force.write_text("overwrite-me", encoding="utf-8")
+        res3 = subprocess.run(
+            [sys.executable, str(INSTALL_SCRIPT), "--project", str(proj), "--force", "--skip-doctor"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=20,
+        )
+        self.assertEqual(res3.returncode, 0, res3.stderr)
+        self.assertFalse(marker_force.exists())
+        backups_after_force = list(skills_dir.glob("crossblind.backup.*"))
+        self.assertEqual(len(backups_after_force), 1)
 
 
 if __name__ == "__main__":

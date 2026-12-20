@@ -1,9 +1,9 @@
 ---
-name: plan-council
-description: Model-agnostic cross-model planning council for project kickoff, problem framing, and high-stakes feasibility evaluation. Automatically coordinates two distinct AI models/CLIs (Claude Code, Codex, Gemini, Antigravity, DeepSeek, OpenAI-compatible APIs, Ollama, or any custom CLI) through framing check, cryptographically blind dual proposals, evidence-gated critique (max 2 rounds), and archived verdicts. Use when starting a project, defining an ambiguous problem, or evaluating major technical/product/research directions before committing.
+name: crossblind
+description: Deterministic cross-model blind review skill for project kickoff, problem framing, and high-stakes feasibility evaluation. Automatically coordinates two distinct AI models/CLIs (Claude Code, Codex, Gemini, Antigravity, DeepSeek, OpenAI-compatible APIs, Ollama, or any custom CLI) through framing check, cryptographically blind dual proposals, evidence-gated critique (max 2 rounds), and archived verdicts. Use when starting a project, defining an ambiguous problem, or evaluating major technical/product/research directions before committing.
 ---
 
-# Plan Council (Model-Agnostic Multi-Agent Planning Protocol)
+# CrossBlind (Model-Agnostic Cross-Model Blind Review Protocol)
 
 Eliminate single-model blind spots, anchoring bias, and polite sycophancy **during problem definition and solution planning**—before a single line of production code is written.
 
@@ -19,12 +19,12 @@ Works with **any combination of distinct models or agent harnesses**: Codex × C
   1. Only ask 2–4 concise multiple-choice questions (with recommended defaults) upfront if the user's request is too vague to state a goal or hard constraints.
   2. Only escalate back to the user at the end for **pure value trade-offs** that cannot be resolved by evidence (never let models silently bury cross-model disagreements).
 
-## Orchestrator Script (`scripts/council.py`)
-Zero external dependencies (Python 3.9+ standard library only). Locate `scripts/council.py` relative to this `SKILL.md` file (referred to below as `<COUNCIL>`).
+## Orchestrator Script (`scripts/crossblind.py`)
+Zero external dependencies (Python 3.9+ standard library only). Locate `scripts/crossblind.py` relative to this `SKILL.md` file (referred to below as `<CROSSBLIND>`).
 
 1. **Discover available cross-model peers**:
    ```bash
-   python "<COUNCIL>" doctor --exclude <your_host: claude|codex|gemini|agy>
+   python "<CROSSBLIND>" doctor --exclude <your_host: claude|codex|gemini|agy>
    ```
    - Supports `--peer auto` (picks a ready cross-family peer automatically) or explicit `--peer codex|claude|gemini|agy|deepseek|openai-compat|ollama|cmd`.
    - Built-in safeguards: UTF-8 file I/O (safe on Windows/macOS/Linux), read-only execution mode, `AGENT_BRIDGE_DEPTH=1` recursion guard, and configurable timeout.
@@ -36,9 +36,9 @@ Zero external dependencies (Python 3.9+ standard library only). Locate `scripts/
 
 ### Initialize Session
 ```bash
-python "<COUNCIL>" init --topic "<short topic>" [--cwd "<optional project root>"]
+python "<CROSSBLIND>" init --topic "<short topic>" [--cwd "<optional project root>"]
 ```
-Capture `<run_dir>` from the JSON output. Store all intermediate prompts and drafts inside `<run_dir>` (in the OS temp directory) so the user's Git working tree stays completely clean.
+Capture `<run_dir>` from the JSON output. Store all intermediate prompts and drafts inside `<run_dir>` (in the OS temp directory) so the user's Git working tree stays completely clean. You can inspect safe session metadata anytime via `python "<CROSSBLIND>" status --run-dir "<run_dir>"`.
 
 ### Stage 0: Silent Fact-Gathering + Cross-Model Framing Check
 1. Inspect directly relevant local files/configs silently (never ask the user for facts you can verify yourself). If requirements are still fundamentally unclear, ask one short multiple-choice clarifying round.
@@ -49,7 +49,7 @@ Capture `<run_dir>` from the JSON output. Store all intermediate prompts and dra
    - Which unknown must be verified before designing solutions?
 4. Run with the deterministic schema gate:
    ```bash
-   python "<COUNCIL>" invoke --peer auto --exclude <your_host> --run-dir "<run_dir>" --stage stage0 \
+   python "<CROSSBLIND>" invoke --peer auto --exclude <your_host> --run-dir "<run_dir>" --stage stage0 \
      --prompt-file "<run_dir>/stage0_prompt.md" --out-file "<run_dir>/stage0_reply.md" [--cwd "<cwd>"] --timeout 90
    ```
 5. Read `stage0_reply.md`, silently verify any checkable unknowns, and write the refined `<run_dir>/brief_v2.md`.
@@ -60,7 +60,7 @@ Run both paths **in parallel** using the **exact same `brief_v2.md`** (require: 
 - **Local isolated subagent**: spawn a brand-new isolated subagent receiving **only** `stage1_prompt.md` (no conversation history or user bias), save its output to `<run_dir>/stage1_local.md`, and optionally check it via `validate --stage stage1 --file "<run_dir>/stage1_local.md" --run-dir "<run_dir>"`.
 - **Seal into blind Alpha/Beta bundle (mandatory)**:
   ```bash
-  python "<COUNCIL>" anonymize --run-dir "<run_dir>" \
+  python "<CROSSBLIND>" anonymize --run-dir "<run_dir>" \
     --local-file "<run_dir>/stage1_local.md" --peer-file "<run_dir>/stage1_peer.md" \
     --local-label "<host model label>" --peer-label "<peer model label>"
   ```
@@ -85,7 +85,7 @@ Run both paths **in parallel** using the **exact same `brief_v2.md`** (require: 
    - Include 6 sections: **Review Metadata**, **Problem Framing Calibration**, **Recommended Plan**, **Key Divergences & Rejected Paths**, **Valid-Until Assumptions & Stop-Loss Triggers**, and **Decisions Needed From User** (only if pure value trade-offs remain).
 2. **Archive and legally unlock origins**:
    ```bash
-   python "<COUNCIL>" archive --run-dir "<run_dir>" --report-file "<run_dir>/final_report.md" [--dest-dir "<optional docs/plans>"]
+   python "<CROSSBLIND>" archive --run-dir "<run_dir>" --report-file "<run_dir>/final_report.md" [--dest-dir "<optional docs/plans>"]
    ```
-   This saves a timestamped decision record (with Appendix A: Origin Reveal, Appendix B: Schema Audit Trail, Appendix C: Stage 0 Raw Feedback) to `~/.plan-council/archives/` (or `--dest-dir`).
+   This saves a timestamped decision record (with Appendix A: Origin Reveal, Appendix B: Schema Audit Trail, Appendix C: Stage 0 Raw Feedback) to `~/.crossblind/archives/` (or `--dest-dir`).
 3. Present the final Decision Report to the user along with the revealed `Alpha / Beta` model origins and the clickable archive path.

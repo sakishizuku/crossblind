@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Plan Council v2 — Model-Agnostic Deterministic Multi-Agent Planning Orchestrator
+CrossBlind v1.0.0 — Model-Agnostic Deterministic Cross-Model Blind Review Orchestrator
 
 Zero external dependencies (Python 3.9+ standard library only). Cross-platform
 (Windows / macOS / Linux). Works with any pair of distinct AI models or agent CLIs:
@@ -43,9 +43,9 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "2.0.0"
+VERSION = "1.0.0"
 DEFAULT_TIMEOUT_SEC = 120
-DEFAULT_ARCHIVE_DIR = Path.home() / ".plan-council" / "archives"
+DEFAULT_ARCHIVE_DIR = Path.home() / ".crossblind" / "archives"
 BLIND_MAP_FILENAME = ".blind_map.secret.json"
 STATE_FILENAME = "state.json"
 
@@ -143,7 +143,7 @@ def _slugify(text: str, max_len: int = 36) -> str:
     cleaned = re.sub(r"\s+", "-", cleaned)
     cleaned = re.sub(r"-{2,}", "-", cleaned).strip("-.")
     if not cleaned:
-        return "council"
+        return "crossblind"
     return cleaned[:max_len].rstrip("-.")
 
 
@@ -374,16 +374,16 @@ def discover_peers() -> dict[str, dict[str, Any]]:
 
     deepseek_key = bool(os.environ.get("DEEPSEEK_API_KEY"))
     compat_ready = bool(
-        os.environ.get("COUNCIL_API_KEY")
+        os.environ.get("CROSSBLIND_API_KEY")
         or os.environ.get("OPENROUTER_API_KEY")
         or os.environ.get("OPENAI_API_KEY")
     )
     compat_base = (
-        os.environ.get("COUNCIL_API_BASE")
+        os.environ.get("CROSSBLIND_API_BASE")
         or ("https://openrouter.ai/api/v1/chat/completions" if os.environ.get("OPENROUTER_API_KEY") else None)
         or ("https://api.openai.com/v1/chat/completions" if os.environ.get("OPENAI_API_KEY") else None)
     )
-    custom_cmd = os.environ.get("COUNCIL_PEER_CMD", "").strip()
+    custom_cmd = os.environ.get("CROSSBLIND_PEER_CMD", "").strip()
 
     return {
         "codex": {
@@ -425,7 +425,7 @@ def discover_peers() -> dict[str, dict[str, Any]]:
             "family": "openai-compat",
             "available": bool(compat_ready and compat_base),
             "api_base": compat_base,
-            "default_model": os.environ.get("COUNCIL_API_MODEL"),
+            "default_model": os.environ.get("CROSSBLIND_API_MODEL"),
             "api_key_set": compat_ready,
         },
         "ollama": {
@@ -433,7 +433,7 @@ def discover_peers() -> dict[str, dict[str, Any]]:
             "available": bool(ollama_bin and ollama_models),
             "binary": ollama_bin,
             "models": ollama_models[:10],
-            "default_model": os.environ.get("COUNCIL_OLLAMA_MODEL") or (ollama_models[0] if ollama_models else None),
+            "default_model": os.environ.get("CROSSBLIND_OLLAMA_MODEL") or (ollama_models[0] if ollama_models else None),
         },
         "cmd": {
             "family": "custom",
@@ -629,7 +629,7 @@ def _call_openai_compat_http(
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {api_key}",
-        "User-Agent": f"plan-council/{VERSION}",
+        "User-Agent": f"crossblind/{VERSION}",
     }
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
@@ -711,7 +711,7 @@ def _call_peer_once(
                     "error_message": "codex CLI not found in PATH or standard installation paths.",
                     "fallback": "local_isolated_redteam",
                 }
-            with tempfile.TemporaryDirectory(prefix="plan_council_codex_out_") as tmp_out_dir:
+            with tempfile.TemporaryDirectory(prefix="crossblind_codex_out_") as tmp_out_dir:
                 last_msg_file = Path(tmp_out_dir) / "last_message.md"
                 cmd = [
                     codex_bin,
@@ -951,24 +951,24 @@ def _call_peer_once(
 
         if peer == "openai-compat":
             api_key = (
-                os.environ.get("COUNCIL_API_KEY")
+                os.environ.get("CROSSBLIND_API_KEY")
                 or os.environ.get("OPENROUTER_API_KEY")
                 or os.environ.get("OPENAI_API_KEY")
                 or ""
             ).strip()
             api_base = (
                 api_base_override
-                or os.environ.get("COUNCIL_API_BASE")
+                or os.environ.get("CROSSBLIND_API_BASE")
                 or ("https://openrouter.ai/api/v1/chat/completions" if os.environ.get("OPENROUTER_API_KEY") else "")
                 or ("https://api.openai.com/v1/chat/completions" if os.environ.get("OPENAI_API_KEY") else "")
             ).strip()
-            model = (model_override or os.environ.get("COUNCIL_API_MODEL") or "openai/gpt-4o").strip()
+            model = (model_override or os.environ.get("CROSSBLIND_API_MODEL") or "openai/gpt-4o").strip()
             if not api_key or not api_base:
                 return {
                     "ok": False,
                     "peer": "openai-compat",
                     "error": "auth_required",
-                    "error_message": "Set COUNCIL_API_BASE + COUNCIL_API_KEY + COUNCIL_API_MODEL (or OPENROUTER_API_KEY / OPENAI_API_KEY).",
+                    "error_message": "Set CROSSBLIND_API_BASE + CROSSBLIND_API_KEY + CROSSBLIND_API_MODEL (or OPENROUTER_API_KEY / OPENAI_API_KEY).",
                     "fallback": "local_isolated_redteam",
                 }
             return _call_openai_compat_http("openai-compat", api_base, api_key, model, prompt_text, timeout_sec)
@@ -984,7 +984,7 @@ def _call_peer_once(
                     "fallback": "local_isolated_redteam",
                 }
             models = _probe_ollama_models(ollama_bin)
-            model = model_override or os.environ.get("COUNCIL_OLLAMA_MODEL") or (models[0] if models else DEFAULT_MODELS["ollama"])
+            model = model_override or os.environ.get("CROSSBLIND_OLLAMA_MODEL") or (models[0] if models else DEFAULT_MODELS["ollama"])
             res = subprocess.run(
                 [ollama_bin, "run", model],
                 input=prompt_text.encode("utf-8"),
@@ -1017,13 +1017,13 @@ def _call_peer_once(
             }
 
         if peer == "cmd":
-            raw_cmd = (peer_cmd_override or os.environ.get("COUNCIL_PEER_CMD") or "").strip()
+            raw_cmd = (peer_cmd_override or os.environ.get("CROSSBLIND_PEER_CMD") or "").strip()
             if not raw_cmd:
                 return {
                     "ok": False,
                     "peer": "cmd",
                     "error": "missing_peer_cmd",
-                    "error_message": "Provide --peer-cmd or set COUNCIL_PEER_CMD.",
+                    "error_message": "Provide --peer-cmd or set CROSSBLIND_PEER_CMD.",
                     "fallback": "local_isolated_redteam",
                 }
             raw_tokens = shlex.split(raw_cmd, posix=(os.name != "nt"))
@@ -1109,7 +1109,7 @@ def cmd_init(args: argparse.Namespace) -> None:
     slug = _slugify(args.topic)
     run_id = f"{ts}_{short_id}_{slug}"
 
-    base_tmp = Path(tempfile.gettempdir()) / "plan-council"
+    base_tmp = Path(tempfile.gettempdir()) / "crossblind"
     run_dir = base_tmp / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1259,7 +1259,7 @@ def cmd_invoke(args: argparse.Namespace) -> None:
     if args.cwd and os.path.isdir(args.cwd):
         work_dir = os.path.abspath(args.cwd)
     else:
-        temp_work_ctx = tempfile.TemporaryDirectory(prefix="plan_council_cwd_")
+        temp_work_ctx = tempfile.TemporaryDirectory(prefix="crossblind_cwd_")
         work_dir = temp_work_ctx.name
 
     out_path = Path(args.out_file).resolve() if args.out_file else None
@@ -1557,7 +1557,7 @@ def cmd_archive(args: argparse.Namespace) -> None:
         }
 
     now = dt.datetime.now().astimezone()
-    topic = state.get("topic") or args.topic or "plan-council"
+    topic = state.get("topic") or args.topic or "crossblind"
     slug = state.get("slug") or _slugify(topic)
     dest_dir = Path(args.dest_dir).resolve() if args.dest_dir else Path(state.get("archive_dir") or DEFAULT_ARCHIVE_DIR)
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -1599,11 +1599,11 @@ def cmd_archive(args: argparse.Namespace) -> None:
     )
 
     full_archive = (
-        f"# Plan Council Decision Record: {topic}\n\n"
+        f"# CrossBlind Decision Record: {topic}\n\n"
         f"- **Archived At**: {now.isoformat(timespec='seconds')}\n"
         f"- **Run ID**: `{state.get('run_id', run_dir.name)}`\n"
         f"- **Workspace**: `{state.get('cwd') or 'N/A'}`\n"
-        f"- **Review Mode**: {'Degraded (Local Isolated Fallback)' if degraded else 'Cross-Model Blind Council'}\n\n"
+        f"- **Review Mode**: {'Degraded (Local Isolated Fallback)' if degraded else 'Cross-Model Blind Review'}\n\n"
         f"{degrade_banner}"
         "---\n\n"
         f"{report_body}\n\n"
@@ -1641,14 +1641,14 @@ def cmd_archive(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=f"Plan Council v{VERSION} — Model-Agnostic Planning Orchestrator")
+    parser = argparse.ArgumentParser(description=f"CrossBlind v{VERSION} — Model-Agnostic Deterministic Cross-Model Blind Review Orchestrator")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_doc = sub.add_parser("doctor", help="Inspect available peer CLIs/APIs and recursion guard")
     p_doc.add_argument("--exclude", required=False, help="Caller host to exclude when computing recommended_peer (e.g. claude, codex, agy, gemini)")
     p_doc.set_defaults(func=cmd_doctor)
 
-    p_init = sub.add_parser("init", help="Initialize an isolated planning council session")
+    p_init = sub.add_parser("init", help="Initialize an isolated CrossBlind session")
     p_init.add_argument("--topic", required=True, help="Short title for this planning decision")
     p_init.add_argument("--cwd", required=False, help="Optional read-only project root directory")
     p_init.add_argument("--archive-dir", required=False, help="Optional custom decision archive directory")
